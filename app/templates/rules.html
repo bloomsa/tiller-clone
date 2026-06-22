@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Rules — Tiller Clone{% endblock %}
+{% block content %}
+<h1>AutoCat rules</h1>
+<p class="muted">Rules are evaluated by priority (lower first); the first match wins.
+Manual category changes are never overridden by re-runs.</p>
+
+<form class="card" method="post" action="/rules">
+  <h2>Add rule</h2>
+  <select name="match_type">
+    <option value="keyword">keyword (contains)</option>
+    <option value="regex">regex</option>
+  </select>
+  <input name="pattern" placeholder="e.g. whole foods" required>
+  <select name="target_category_id" required>
+    {% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+  </select>
+  <input name="priority" type="number" value="100" title="lower = evaluated first">
+  <button type="submit">Add rule</button>
+</form>
+
+<form class="card inline" method="post" action="/rules/rerun">
+  <label class="check"><input type="checkbox" name="only_uncategorized" value="1" checked> Only uncategorized</label>
+  <button type="submit">Re-run rules on existing transactions</button>
+</form>
+
+<table class="card">
+  <tr><th>Priority</th><th>Type</th><th>Pattern</th><th>Category</th><th></th></tr>
+  {% for r in rules %}
+  <tr>
+    <td>{{ r.priority }}</td><td>{{ r.match_type }}</td><td><code>{{ r.pattern }}</code></td>
+    <td>{{ r.category_name }}</td>
+    <td><form method="post" action="/rules/{{ r.id }}/delete"><button class="danger">Delete</button></form></td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

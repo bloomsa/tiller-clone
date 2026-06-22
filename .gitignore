@@ -1,0 +1,9 @@
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# App data (SQLite db + uploaded CSV archive)
+data/
+!data/.gitkeep

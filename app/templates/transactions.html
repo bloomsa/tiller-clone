@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Transactions — Tiller Clone{% endblock %}
+{% block content %}
+<h1>Transactions</h1>
+
+<form class="filters" method="get" action="/transactions">
+  <input type="date" name="start" value="{{ filters.start }}">
+  <input type="date" name="end" value="{{ filters.end }}">
+  <select name="account_id">
+    <option value="">All accounts</option>
+    {% for a in accounts %}<option value="{{ a.id }}" {{ 'selected' if filters.account_id == a.id }}>{{ a.name }}</option>{% endfor %}
+  </select>
+  <select name="category_id">
+    <option value="">All categories</option>
+    {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if filters.category_id == c.id }}>{{ c.name }}</option>{% endfor %}
+  </select>
+  <label class="check"><input type="checkbox" name="review" value="1" {{ 'checked' if filters.review }}> Flagged only</label>
+  <button type="submit">Filter</button>
+  <a href="/transactions" class="btn-secondary">Reset</a>
+</form>
+
+<p class="muted">{{ rows | length }} transaction(s)</p>
+
+<table class="card">
+  <tr><th>Date</th><th>Account</th><th>Description</th><th>Amount</th><th>Category</th></tr>
+  {% for t in rows %}
+  <tr class="{{ 'flagged' if t.is_duplicate_flag }}">
+    <td>{{ t.date }}</td>
+    <td>{{ t.account_name }}</td>
+    <td>{{ t.description }}{% if t.is_duplicate_flag %} <span class="badge flag">review</span>{% endif %}</td>
+    <td class="amount {{ 'neg' if t.amount < 0 else 'pos' }}">{{ t.amount | cents }}</td>
+    <td>
+      <form method="post" action="/transactions/{{ t.id }}/categorize" class="inline">
+        <select name="category_id" onchange="this.form.submit()">
+          {% for c in categories %}
+          <option value="{{ c.id }}" {{ 'selected' if t.category_id == c.id }}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

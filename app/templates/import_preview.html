@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Import preview — Tiller Clone{% endblock %}
+{% block content %}
+<h1>Import preview</h1>
+<p class="summary">
+  <span class="badge new">{{ preview.new_count }} new</span>
+  <span class="badge dupe">{{ preview.dupe_count }} duplicates (will skip)</span>
+  <span class="badge flag">{{ preview.near_dupe_count }} flagged for review</span>
+  &nbsp;from <strong>{{ preview.filename }}</strong>
+</p>
+
+<form method="post" action="/import/commit">
+  <input type="hidden" name="token" value="{{ token }}">
+  <button type="submit">Confirm import ({{ preview.new_count + preview.near_dupe_count }} rows)</button>
+  <a href="/import" class="btn-secondary">Cancel</a>
+</form>
+
+<table class="card">
+  <tr><th>Date</th><th>Description</th><th>Amount</th><th>Category</th><th>Status</th></tr>
+  {% for r in preview.rows %}
+  <tr class="status-{{ r.status }}">
+    <td>{{ r.date }}</td>
+    <td>{{ r.description }}</td>
+    <td class="amount {{ 'neg' if r.amount_cents < 0 else 'pos' }}">{{ r.amount_cents | cents }}</td>
+    <td>{{ cat_names.get(r.category_id, '—') }}</td>
+    <td>
+      {% if r.status == 'new' %}<span class="badge new">new</span>
+      {% elif r.status == 'exact_dupe' %}<span class="badge dupe">duplicate</span>
+      {% else %}<span class="badge flag">review</span>{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

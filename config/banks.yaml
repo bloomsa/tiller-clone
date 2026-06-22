@@ -1,0 +1,49 @@
+# Per-bank CSV column mappings. Add a new top-level key per bank/format.
+#
+# Fields:
+#   label:        human-readable name shown in the import UI
+#   date_column:  header of the date column
+#   date_formats: list of strptime formats to try (first that parses wins)
+#   description_columns: one or more headers concatenated into the description
+#   amount_mode:  "signed"  -> single amount column, negative = outflow
+#                 "signed_inverted" -> single column, positive = outflow (some cards)
+#                 "debit_credit" -> separate debit (outflow) and credit (inflow) columns
+#   amount_column:  used when amount_mode is signed/signed_inverted
+#   debit_column:   used when amount_mode is debit_credit
+#   credit_column:  used when amount_mode is debit_credit
+
+generic_signed:
+  label: "Generic (signed amount)"
+  date_column: "Date"
+  date_formats: ["%Y-%m-%d", "%m/%d/%Y", "%m/%d/%y"]
+  description_columns: ["Description"]
+  amount_mode: "signed"
+  amount_column: "Amount"
+
+generic_debit_credit:
+  label: "Generic (debit/credit columns)"
+  date_column: "Date"
+  date_formats: ["%Y-%m-%d", "%m/%d/%Y", "%m/%d/%y"]
+  description_columns: ["Description"]
+  amount_mode: "debit_credit"
+  debit_column: "Debit"
+  credit_column: "Credit"
+
+chase_credit:
+  label: "Chase (credit card)"
+  date_column: "Transaction Date"
+  date_formats: ["%m/%d/%Y"]
+  description_columns: ["Description"]
+  # Chase credit exports use negative for purchases already.
+  amount_mode: "signed"
+  amount_column: "Amount"
+
+discover_credit:
+  label: "Discover (credit card)"
+  date_column: "Trans. Date"
+  date_formats: ["%m/%d/%Y"]
+  description_columns: ["Description"]
+  # Discover exports purchases as positive and payments/credits as negative.
+  # Invert so purchases become outflows (negative) for spending analysis.
+  amount_mode: "signed_inverted"
+  amount_column: "Amount"

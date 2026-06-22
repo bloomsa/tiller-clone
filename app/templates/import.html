@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Import — Tiller Clone{% endblock %}
+{% block content %}
+<h1>Import transactions</h1>
+
+{% if error %}
+<div class="card error-banner">{{ error }}</div>
+{% endif %}
+
+{% if not accounts %}
+  <p class="warn">You have no accounts yet. Add one first:</p>
+{% endif %}
+<form class="card" method="post" action="/accounts">
+  <h2>Add account</h2>
+  <input name="name" placeholder="Account name" required>
+  <select name="type">
+    <option value="checking">Checking</option>
+    <option value="savings">Savings</option>
+    <option value="credit">Credit</option>
+  </select>
+  <input name="institution" placeholder="Institution (optional)">
+  <button type="submit">Add account</button>
+</form>
+
+<form class="card" method="post" action="/import/preview" enctype="multipart/form-data">
+  <h2>Upload CSV</h2>
+  <label>Account
+    <select name="account_id" required>
+      {% for a in accounts %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Bank format
+    <select name="bank_key" required>
+      {% for key, m in mappings.items() %}<option value="{{ key }}">{{ m.label }}</option>{% endfor %}
+    </select>
+  </label>
+  <input type="file" name="file" accept=".csv" required>
+  <button type="submit">Preview import</button>
+</form>
+
+{% if batches %}
+<div class="card">
+  <h2>Recent imports</h2>
+  <table>
+    <tr><th>When</th><th>Bank</th><th>File</th><th>Inserted</th><th>Dupes skipped</th><th>Flagged</th><th></th></tr>
+    {% for b in batches %}
+    <tr>
+      <td>{{ b.created_at }}</td><td>{{ b.bank_key }}</td><td>{{ b.filename }}</td>
+      <td>{{ b.inserted_count }}</td><td>{{ b.skipped_dupes }}</td><td>{{ b.flagged_count }}</td>
+      <td><form method="post" action="/import/{{ b.id }}/undo" onsubmit="return confirm('Undo this import?')"><button class="danger">Undo</button></form></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

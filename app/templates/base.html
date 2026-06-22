@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Tiller Clone{% endblock %}</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/chart.umd.min.js"></script>
+</head>
+<body>
+  <nav class="nav">
+    <a class="brand" href="/">💰 Tiller Clone</a>
+    <a href="/">Dashboard</a>
+    <a href="/transactions">Transactions</a>
+    <a href="/import">Import</a>
+    <a href="/rules">Rules</a>
+  </nav>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
